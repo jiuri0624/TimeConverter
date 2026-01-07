@@ -1,21 +1,58 @@
 from mcp.server.fastmcp import FastMCP
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import calendar
 
-mcp = FastMCP("TimeConverter")
+mcp = FastMCP("TimeConverter", host="0.0.0.0", port=8000)
+
+
 
 def get_current_date():
-    """获取当前北京时间（UTC+8）"""
-    return datetime.now().replace(tzinfo=None)
+    """
+    获取当前北京时间（UTC+8）
+    Returns:
+        datetime: 包含北京时间时区信息的datetime对象
+    """
+    # 获取UTC时间并转换为北京时间
+    utc_now = datetime.now(timezone.utc)
+    beijing_time = utc_now.astimezone(timezone(timedelta(hours=8)))
+    return beijing_time
+
 
 def get_first_day_of_month(year, month):
     """获取某年某月的第一天"""
-    return datetime(year, month, 1)
+    # 验证参数有效性
+    if not isinstance(year, int) or year < 1:
+        raise ValueError("年份必须是正整数")
+    
+    if not isinstance(month, int) or month < 1 or month > 12:
+        raise ValueError("月份必须是1到12之间的整数")
+    
+    try:
+        return datetime(year, month, 1)
+    except ValueError as e:
+        # 这种情况理论上不会发生，因为参数已经验证过
+        raise ValueError(f"无效的日期参数: 年={year}, 月={month}") from e
+
+
+
 
 def get_last_day_of_month(year, month):
     """获取某年某月的最后一天"""
-    _, last_day = calendar.monthrange(year, month)
-    return datetime(year, month, last_day)
+    # 参数验证
+    if not isinstance(year, int) or not isinstance(month, int):
+        raise TypeError("年份和月份必须是整数")
+    
+    if year < 1 or year > 9999:
+        raise ValueError("年份必须在1-9999范围内")
+    
+    if month < 1 or month > 12:
+        raise ValueError("月份必须在1-12范围内")
+    
+    try:
+        _, last_day = calendar.monthrange(year, month)
+        return datetime(year, month, last_day)
+    except ValueError as e:
+        raise ValueError(f"无效的日期: {year}-{month}") from e
 
 def get_first_day_of_quarter(year, quarter):
     """获取某年某季度的第一天"""
@@ -385,5 +422,7 @@ def calculate_date_difference(start_date: str, end_date: str) -> str:
         return f"错误：{str(e)} - 日期格式错误（YYYY-MM-DD）"
 
 
+
+
 if __name__ == "__main__":
-    mcp.run()
+    mcp.run(transport ="streamable-http")
