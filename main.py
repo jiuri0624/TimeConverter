@@ -2,9 +2,7 @@ from mcp.server.fastmcp import FastMCP
 from datetime import datetime, timedelta, timezone
 import calendar
 
-mcp = FastMCP("TimeConverter", host="0.0.0.0", port=8000)
-
-
+mcp = FastMCP("TimeConverter")
 
 def get_current_date():
     """
@@ -425,4 +423,4 @@ def calculate_date_difference(start_date: str, end_date: str) -> str:
 
 
 if __name__ == "__main__":
-    mcp.run(transport ="streamable-http")
+    mcp.run()
